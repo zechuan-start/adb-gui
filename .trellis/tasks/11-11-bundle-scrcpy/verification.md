@@ -94,8 +94,25 @@
 
 三项成功的构建均通过 `Fetch bundled scrcpy`. macOS x64 两次均未分配到 GitHub 托管 runner, 执行步骤数为 0, 没有运行获取脚本或编译. 此次不是标签构建, `Publish release` 按配置跳过.
 
+第 3 次尝试只重跑 macOS x64, 排队约 10 分钟后分配到 runner, 构建成功, 产出 APP 和 DMG. 四个目标至此全部构建成功, 工作流总体为 `success`.
+
+## 2026-12-22 CI 安装包核对
+
+下载 Package #22 的全部 9 个产物, 在 macOS 上解包, 与官方 v5.0.1 发布包 (SHA-256 与 `scripts/fetch-scrcpy.mjs` 固定值一致) 和仓库 `src-tauri/resources/` 逐文件比对. 只检查文件, 没有安装.
+
+| 安装包 | scrcpy 文件 | 结果 |
+| --- | --- | --- |
+| macOS arm64 DMG, APP | 5 个白名单文件 | SHA-256 全部一致, `scrcpy` 为 arm64 |
+| macOS x64 DMG, APP | 5 个白名单文件 | SHA-256 全部一致, `scrcpy` 为 x86_64 |
+| Windows x64 MSI, NSIS | 11 个白名单文件 | SHA-256 全部一致 |
+| Linux x64 DEB, RPM | 5 个白名单文件 | SHA-256 全部一致 |
+| Linux x64 AppImage | 5 个白名单文件 | 4 个一致, `scrcpy` 不同, 见下 |
+
+- 每个安装包只有本平台的 adb, 没有官方包自带的 adb, 也没有其他平台的文件. 除 APP 产物外都多一个空的 `.gitkeep`; APP 产物由 Actions 上传时丢弃了隐藏文件和可执行权限, 不影响 DMG.
+- DMG, DEB, RPM 和 AppImage 中 `scrcpy` 与 `adb` 的权限都是 0755.
+- AppImage 中的 `scrcpy` 和 `linux/adb` 与原文件哈希不同, 原因是打包工具给 ELF 的 `RUNPATH` 追加了 `$ORIGIN`. 只有 `.dynamic`, `.dynstr`, `.dynsym` 和 `.symtab` 变化, `.text`, `.rodata`, `.data` 等代码和数据段逐字节相同, 依赖库列表不变.
+
 ### 尚未验证
 
-- macOS x64 仍需有上游写权限的维护者单独重跑. 本次验收账号对上游只有读权限, 单独重跑请求未启动第 3 次执行.
-- 未下载、解包或核验这次 CI 的安装包内容及 SHA-256; 本地资源比对不能替代安装包验收.
-- Windows 本轮未覆盖安装/升级、物理手机 USB 拔插或音频输出. Linux x64 仅确认 CI 构建成功, 未在 Linux 桌面运行投屏.
+- macOS x64 和 Linux x64 只核对了安装包内容, 未运行投屏.
+- Windows 未覆盖安装/升级, 物理手机 USB 拔插或音频输出.
