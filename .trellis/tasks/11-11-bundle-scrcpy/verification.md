@@ -55,10 +55,47 @@
 - 投屏中退出: 投屏运行时 (scrcpy PID 34205) 通过菜单 Quit ADB GUI 退出. 6 秒后 `pgrep scrcpy` 为空, 应用和它的 adb 子进程 (Logcat, 性能流, scrcpy 拉起的 adb) 都已退出, 设备端也没有 scrcpy server 的 `app_process`. SDK 的 adb server 不属于应用, 保持运行, 符合规格.
 - 最后退出: 测试结束时 (未投屏) 再次退出应用. `pgrep scrcpy` 和 `pgrep adb-gui` 都为空, 没有包内 adb 进程, 设备仍在线. 被临时移走的包内 `scrcpy` 已放回原位.
 
-## 未验证
-- CI 四目标构建, 产物核对, Windows 和 Linux 实机: 按约定等用户同意后在第 7 步进行.
-
 ## 备注
 
 - Tauri 按目录映射资源时不过滤隐藏文件, 所以 `.gitkeep` 会作为空文件进入每个安装包. 不影响运行.
 - 发布说明需要提醒: 用 Homebrew 等方式安装了 scrcpy 且未设置自定义路径的用户, 升级后改用内置版.
+
+## 2026-12-22 Windows x64 投屏补验
+
+`main` @ `0d70941`. 从源码构建 Windows release 可执行文件, 使用隔离的 WebView2 配置和 Android 16 模拟器 (API 36, x86_64, `emulator-5570`, 720 × 1600). 从 ADB GUI 工具页启动投屏, 未安装或运行 CI 安装包.
+
+### 构建和自动化
+
+- `node scripts/fetch-scrcpy.mjs` 通过官方归档校验. `src-tauri/target/release/scrcpy/` 中 11 个白名单文件与获取脚本输出的 SHA-256 逐一相同, 没有额外的 `adb.exe`.
+- `npm test -- mirror`: 3 个文件, 34/34 通过. `npm run build` 通过.
+- `cargo test --release --locked --manifest-path src-tauri/Cargo.toml --lib mirror --features tauri/custom-protocol`: 19/19 通过. `cargo build --release --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol --bin adb-gui` 通过.
+
+### 桌面应用实测
+
+| 场景 | 结果 |
+| --- | --- |
+| 内置来源 | 设置显示 `版本 5.0.1 · 内置`. 应用启动 `scrcpy/scrcpy.exe`, scrcpy 和 Logcat 均使用应用的 `windows/adb.exe`. |
+| 三档画质 | 均有实时画面. 标准 720 × 1600; 省流 460 × 1024, 参数为 4 Mbps、最长边 1024、最高 30 fps; 高清 720 × 1600, 参数为 16 Mbps. |
+| 反控和旋转 | 从投屏窗口点击进入 Android 显示设置. 旋转后画面变为 1600 × 720, 横屏点击返回设置列表, 恢复竖屏后回到 720 × 1600. |
+| 停止和关窗 | 应用内停止后按钮恢复为 `开始投屏`, 设备端投屏服务退出. 直接关闭投屏窗口后显示 `已关闭`, 可再次投屏. 切换三档期间 Logcat PID 8596 和 ADB server PID 10060 均未变. |
+| 连接中断 | 高清投屏时执行 `adb -s emulator-5570 reconnect`, transport ID 从 1 变为 2. 旧投屏退出, 界面显示 `设备已断开`. 设备重新在线后手动重连 Logcat、点击开始投屏, 日志和高清画面均恢复. |
+| 运行中退出应用 | 应用、scrcpy 和 Logcat 子进程均退出, 设备端没有残留 scrcpy server 或虚拟显示. 随后关闭临时模拟器和本轮启动的 SDK ADB server, 5037/5570/5571 无监听. |
+
+## 2026-12-22 GitHub Actions
+
+[Package #22](https://github.com/zechuan-start/adb-gui/actions/runs/51017180881) (`workflow_dispatch`, `main` @ `0d70941`) 第 2 次尝试结束后总体为 `failure`, 四个目标中三个成功.
+
+| 目标 | 构建结果 | GitHub 列出的产物 |
+| --- | --- | --- |
+| Windows x64 | 成功 | MSI、NSIS |
+| Linux x64 | 成功 | DEB、RPM、AppImage |
+| macOS arm64 | 首次取消, 重试成功 | APP、DMG |
+| macOS x64 | [首次](https://github.com/zechuan-start/adb-gui/actions/runs/51017180881/job/157507933804)和[重试](https://github.com/zechuan-start/adb-gui/actions/runs/51017180881/job/157518745742)均取消 | 无 |
+
+三项成功的构建均通过 `Fetch bundled scrcpy`. macOS x64 两次均未分配到 GitHub 托管 runner, 执行步骤数为 0, 没有运行获取脚本或编译. 此次不是标签构建, `Publish release` 按配置跳过.
+
+### 尚未验证
+
+- macOS x64 仍需有上游写权限的维护者单独重跑. 本次验收账号对上游只有读权限, 单独重跑请求未启动第 3 次执行.
+- 未下载、解包或核验这次 CI 的安装包内容及 SHA-256; 本地资源比对不能替代安装包验收.
+- Windows 本轮未覆盖安装/升级、物理手机 USB 拔插或音频输出. Linux x64 仅确认 CI 构建成功, 未在 Linux 桌面运行投屏.
