@@ -27,6 +27,7 @@ import {
   type CopyTargetSnapshot,
 } from "@/lib/logcatSelection";
 import { columnSignature, type LogcatColumn } from "@/lib/logcatView";
+import { writeHostClipboardText } from "@/lib/tauri";
 import { useFeedbackStore } from "@/store/feedback";
 import { useLogcatStore } from "@/store/logcat";
 import { useSettingsStore } from "@/store/settings";
@@ -353,7 +354,7 @@ export function LogcatList({ visible, loading }: LogcatListProps) {
 
     async function copySelectedLine(text: string): Promise<void> {
       try {
-        await navigator.clipboard.writeText(text);
+        await writeHostClipboardText(text);
       } catch (error) {
         useFeedbackStore.getState().showToast("error", { code: "logcat_copy", causes: [toAppError(error)] });
       }

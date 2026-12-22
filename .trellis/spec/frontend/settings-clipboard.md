@@ -15,6 +15,7 @@
 - `takeScreenshot(serial, ScreenshotBehavior, CaptureDestination)` requires a click-time snapshot; `startScreenRecord(serial, CaptureDestination)` freezes the directory; `stopScreenRecord(SaveRecordingRequest)` takes `{sessionId,behavior,target}` at each save attempt.
 - `createClipboardTransfer(deps).bind(device) / transfer(direction) / dispose()`.
 - Native clipboard wrappers belong in `lib/tauri.ts`, including `setClipboardAutoPush(target: { serial, contextKey } | null): Promise<number>` (sends only `{ serial }`), `getClipboardAutoPushSupport(): Promise<boolean>` and `onClipboardAutoPushStatus(callback)` for the `clipboard-auto-push` event ([backend contract](../backend/clipboard.md#scenario-clipboard-auto-push)).
+- `writeHostClipboardText(text)` is the only way to copy text to the computer clipboard, for every copy button and shortcut.
 - `clipboardAutoPushTarget({ tauri, supported, enabled, device })` and `createClipboardAutoPushBinding(deps).start() / bind(target) / stop()` live in `lib/clipboardAutoPush.ts`.
 - `useClipboardAutoPushStore` (runtime, not persisted) and `clipboardAutoPushStatus(inputs)` live in `store/clipboardAutoPush.ts`. `useClipboardAutoPush()` is mounted once in `App`; `useClipboardAutoPushControl()` is the switch shared by `ClipboardTool` and `GeneralSection`.
 
@@ -62,6 +63,7 @@
 - Missing new setting fields -> apply schema defaults for newly introduced fields.
 - Malformed data/version -> preserve original storage, retain `AppErrorPayload` for render-time translation, and disable settings preference writes until explicit recovery or successful reload. Language, theme and pane visibility retain their independent availability.
 - Storage write failure -> retain last effective preference and expose unsaved error; never imply persistence succeeded.
+- Native write failure -> `clipboard.hostWriteFailed` with the cause, shown by the calling surface.
 - Empty/non-text/oversized clipboard or native read failure -> preserve destination. Do not classify plugin string errors by matching English text.
 - Old read completion after a context change -> no write. Old submitted write completion -> no new-target success or busy-state mutation.
 - Malformed `clipboard.autoPush` -> `settings.invalidField` (`key: "autoPush"`); settings become unavailable and the target is `null`.
@@ -99,6 +101,10 @@ Correct: capture monotonically increasing context revision and operation ID, awa
 Wrong: poll `readText()` from a `setInterval` in the webview and call `setDeviceClipboard` when it differs; the timer stalls while the window is hidden and the text crosses into the webview.
 
 Correct: send only the target to Rust (`setClipboardAutoPush`) and render the generation-filtered status events.
+
+Wrong: `navigator.clipboard.writeText(text)` in a click handler. WebKit requires transient activation, granted on mousedown. Tauri delivers every backend event through `evaluateJavaScript`, which consumes that activation, so an event (logcat flushes every 50 ms) landing between press and release rejects the copy with `NotAllowedError`. A mock-only or idle-app check does not show it.
+
+Correct: `writeHostClipboardText(text)`; the native plugin does not depend on activation.
 
 ## Browsing and Generator Preferences
 

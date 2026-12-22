@@ -2,7 +2,7 @@ import { errorText, useT } from "@/i18n";
 import { useState } from "react";
 import { ClipboardCopy, FolderOpen, RefreshCw, Image as ImageIcon } from "lucide-react";
 import { useDeviceStore } from "@/store/device";
-import { captureDestination, copyScreenshot, openFile, revealFile, takeScreenshot } from "@/lib/tauri";
+import { captureDestination, copyScreenshot, openFile, revealFile, takeScreenshot, writeHostClipboardText } from "@/lib/tauri";
 import { useFeedbackStore } from "@/store/feedback";
 import { getDeviceBySerial, isOnlineDevice } from "@/lib/device";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ export function ScreenshotTool() {
     if (!path) return;
     try {
       if (action === "copy") {
-        await navigator.clipboard.writeText(path);
+        await writeHostClipboardText(path);
         showToast("success", (t) => (t.tools.screenshot.screenshotPathCopied));
       } else if (action === "reveal") {
         await revealFile(path);

@@ -29,6 +29,7 @@ import {
   pickImageFiles,
   readClipboardImage,
   readImageFile,
+  writeHostClipboardText,
 } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { blobToImageData } from "@/lib/zxingReader";
@@ -336,7 +337,7 @@ function DecoderResultsPanel({ batch, progressTotal }: DecoderResultsPanelProps)
   const copyText = useCallback(
     async (text: string, message: Message) => {
       try {
-        await navigator.clipboard.writeText(text);
+        await writeHostClipboardText(text);
         showToast("success", message);
       } catch (error) {
         showToast("error", (t) => (t.decoder.codeDecoderPage.copyFailed({ detail: errorText(error, t) })));

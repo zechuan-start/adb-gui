@@ -75,6 +75,7 @@ import {
   previewDeviceImage,
   revealFile,
   uploadDeviceFile,
+  writeHostClipboardText,
   type DeviceFileEntry,
 } from "@/lib/tauri";
 import { useDeviceStore } from "@/store/device";
@@ -540,7 +541,7 @@ export function DeviceFileManager({ active = true }: DeviceFileManagerProps) {
       return;
     }
     try {
-      await navigator.clipboard.writeText(path);
+      await writeHostClipboardText(path);
       showToast("success", (t) => (t.files.deviceFileManager.pathCopied));
     } catch (error) {
       showToast("error", (t) => (t.files.deviceFileManager.couldNotCopyPath({ detail: errorText(error, t) })));

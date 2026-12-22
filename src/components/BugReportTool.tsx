@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ClipboardCopy, FileArchive, FolderOpen, RefreshCw } from "lucide-react";
 import { useDeviceStore } from "@/store/device";
 import { useFeedbackStore } from "@/store/feedback";
-import { collectFullBugreport, collectQuickBugReport, revealFile } from "@/lib/tauri";
+import { collectFullBugreport, collectQuickBugReport, revealFile, writeHostClipboardText } from "@/lib/tauri";
 import { getDeviceBySerial, isOnlineDevice } from "@/lib/device";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +57,18 @@ export function BugReportTool() {
     }
   }
 
+  async function handleCopyPath() {
+    if (!lastPath) {
+      return;
+    }
+    try {
+      await writeHostClipboardText(lastPath);
+      showToast("success", (t) => (t.tools.bugReportTool.reportPathCopied));
+    } catch (error) {
+      showToast("error", (t) => (t.tools.bugReportTool.couldNotCopyReportPath({ detail: errorText(error, t) })));
+    }
+  }
+
   const disabled = !online || busy !== null;
 
   return (
@@ -100,13 +112,7 @@ export function BugReportTool() {
         <button
           type="button"
           disabled={!lastPath}
-          onClick={async () => {
-            if (!lastPath) {
-              return;
-            }
-            await navigator.clipboard.writeText(lastPath);
-            showToast("success", (t) => (t.tools.bugReportTool.reportPathCopied));
-          }}
+          onClick={() => void handleCopyPath()}
           className="inline-flex h-8 items-center gap-2 border border-rule bg-transparent px-2.5 font-data text-[11px] transition-colors hover:border-ink3 hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ClipboardCopy className="h-4 w-4" />

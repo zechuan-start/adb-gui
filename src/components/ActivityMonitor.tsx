@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Copy, Play, ShieldAlert, Square } from "lucide-react";
 import { useDeviceStore } from "@/store/device";
 import { useFeedbackStore } from "@/store/feedback";
-import { clearAppData, forceStopApp, launchApp, uninstallApp } from "@/lib/tauri";
+import { clearAppData, forceStopApp, launchApp, uninstallApp, writeHostClipboardText } from "@/lib/tauri";
 import { getDeviceBySerial, isOnlineDevice } from "@/lib/device";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +51,18 @@ export function CurrentAppActionsTool() {
     }
   }
 
+  async function handleCopyPackageName() {
+    if (!packageName) {
+      return;
+    }
+    try {
+      await writeHostClipboardText(packageName);
+      showToast("success", (t) => (t.apps.activityMonitor.packageNameCopied));
+    } catch (error) {
+      showToast("error", (t) => (t.apps.activityMonitor.couldNotCopyPackageName({ detail: errorText(error, t) })));
+    }
+  }
+
   return (
     <div className="flex h-full min-w-0 flex-col">
       <div className="flex items-center gap-2 border-y border-rule px-2.5 py-2">
@@ -58,13 +70,7 @@ export function CurrentAppActionsTool() {
         <span className="min-w-0 flex-1 truncate font-mono text-sm">{targetLabel}</span>
         <button
           type="button"
-          onClick={async () => {
-            if (!packageName) {
-              return;
-            }
-            await navigator.clipboard.writeText(packageName);
-            showToast("success", (t) => (t.apps.activityMonitor.packageNameCopied));
-          }}
+          onClick={() => void handleCopyPackageName()}
           disabled={!packageName}
           className="inline-flex h-7 w-7 items-center justify-center text-ink2 transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
           title={t.apps.activityMonitor.copyPackageName}

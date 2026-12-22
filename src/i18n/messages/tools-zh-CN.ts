@@ -10,6 +10,8 @@ export const toolMessagesZh = {
         `当前应用操作失败: ${detail}`,
       package: "包名",
       packageNameCopied: "已复制包名",
+      couldNotCopyPackageName: ({ detail }: { detail: string }) =>
+        `复制包名失败: ${detail}`,
       copyPackageName: "复制包名",
       enterAPackageName: "输入包名...",
       forceStop: "强停",
@@ -108,6 +110,8 @@ export const toolMessagesZh = {
       theLatestReportPathWillAppearHere: "最近报告路径将在这里显示。",
       availableWhenTheDeviceIsOnline: "设备在线后可操作",
       reportPathCopied: "已复制报告路径",
+      couldNotCopyReportPath: ({ detail }: { detail: string }) =>
+        `复制报告路径失败: ${detail}`,
       copyPath: "复制路径",
       showFile: "显示文件",
       showFolder: "显示目录",

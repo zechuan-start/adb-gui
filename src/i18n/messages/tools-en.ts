@@ -10,6 +10,8 @@ export const toolMessagesEn = {
         `Current app action failed: ${detail}`,
       package: "Package",
       packageNameCopied: "Package name copied",
+      couldNotCopyPackageName: ({ detail }: { detail: string }) =>
+        `Could not copy package name: ${detail}`,
       copyPackageName: "Copy package name",
       enterAPackageName: "Enter a package name...",
       forceStop: "Force stop",
@@ -110,6 +112,8 @@ export const toolMessagesEn = {
         "The latest report path will appear here.",
       availableWhenTheDeviceIsOnline: "Available when the device is online",
       reportPathCopied: "Report path copied",
+      couldNotCopyReportPath: ({ detail }: { detail: string }) =>
+        `Could not copy report path: ${detail}`,
       copyPath: "Copy path",
       showFile: "Show file",
       showFolder: "Show folder",

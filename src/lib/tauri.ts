@@ -35,6 +35,8 @@ export async function readHostClipboardText(): Promise<string> {
   catch (error) { throw new AppError("clipboard.hostReadFailed", {}, { causes: [toAppError(error)] }); }
 }
 
+// The only text copy path. navigator.clipboard needs transient activation, and on macOS
+// every backend event (evaluateJavaScript) landing between press and click consumes it.
 export async function writeHostClipboardText(text: string): Promise<void> {
   try { await writeText(text); }
   catch (error) { throw new AppError("clipboard.hostWriteFailed", {}, { causes: [toAppError(error)] }); }
