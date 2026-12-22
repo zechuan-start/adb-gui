@@ -41,9 +41,10 @@
 
 ## 7. CI 验证
 
-- [ ] 用户同意后提交推送, 手动触发 `Package` 工作流.
+- [x] 已有手动触发的 [Package #22](https://github.com/zechuan-start/adb-gui/actions/runs/51017180881) (`0d70941`), 2026-12-22 核对结果: 三个目标成功, macOS x64 未分配到 runner.
+- [ ] 补验 macOS x64 构建成功.
 - [ ] 下载四个目标的产物, 核对文件清单和 SHA-256.
-- [ ] 把未能实机验证的 Windows 和 Linux 项目记录到任务中.
+- [x] [记录 Windows 模拟器实测和 Windows、Linux 未验证项](./verification.md#2026-12-22-windows-x64-投屏补验).
 
 ## 回滚点
 
