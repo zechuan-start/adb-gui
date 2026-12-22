@@ -1,5 +1,7 @@
 # 内置 scrcpy 投屏依赖到各平台安装包
 
+> 2026-12-22 结项: 随 v0.1.13 发布, 用户确认归档. 仍未实测, 作为已知未覆盖项保留: macOS x64 和 Linux x64 运行投屏, Windows 安装/升级, Windows 物理手机 USB 拔插和音频. 详见 `verification.md`.
+
 ## Goal
 
 用户安装 ADB GUI 后不需要再单独安装 scrcpy, 打开投屏工具即可使用. 每个安装包只带本平台, 本架构需要的 scrcpy 文件, 延续 adb 按平台打包的做法.
@@ -36,16 +38,16 @@
 
 ## Acceptance Criteria
 
-- [ ] `Package` 工作流四个目标全部构建成功.
-- [ ] 四个目标的安装包都带齐运行 scrcpy 所需的文件, 文件 SHA-256 与官方包一致, 且不带其他目标的文件和官方包里的 adb.
-- [ ] 校验和不匹配或必需文件缺失时, 获取脚本非零退出, CI 构建失败.
-- [ ] 未安装系统 scrcpy 的 macOS 上, 从 Finder 启动打包后的应用, 设置页显示来源为内置, 能投屏一台真实设备.
-- [ ] 投屏期间 Logcat 持续输出, 没有 adb server 重启. 停止投屏, 关闭窗口, 拔线, 退出应用后没有残留 scrcpy 进程.
-- [ ] 设置无效的自定义路径时显示路径错误, 不使用内置版. 恢复默认后回到内置版.
-- [ ] 内置文件缺失时投屏工具和设置页显示明确错误, 界面上没有安装 scrcpy 的提示.
-- [ ] Rust 单元测试, 前端单元测试, 类型检查, clippy 和 `pnpm test:browser` 全部通过.
-- [ ] `.trellis/spec/backend/mirror.md` 与实现一致.
-- [ ] Windows 和 Linux 实机验证结果记录在任务中, 未验证的项目要明确标注.
+- [x] `Package` 工作流四个目标全部构建成功.
+- [x] 四个目标的安装包都带齐运行 scrcpy 所需的文件, 文件 SHA-256 与官方包一致, 且不带其他目标的文件和官方包里的 adb. (例外: AppImage 打包时 `scrcpy` 的 `RUNPATH` 被改写, 哈希不同, 代码段一致.)
+- [x] 校验和不匹配或必需文件缺失时, 获取脚本非零退出, CI 构建失败.
+- [x] 未安装系统 scrcpy 的 macOS 上, 从 Finder 启动打包后的应用, 设置页显示来源为内置, 能投屏一台真实设备. (验证用的 Mac 装有 Homebrew scrcpy, 应用没有使用它.)
+- [x] 投屏期间 Logcat 持续输出, 没有 adb server 重启. 停止投屏, 关闭窗口, 拔线, 退出应用后没有残留 scrcpy 进程.
+- [x] 设置无效的自定义路径时显示路径错误, 不使用内置版. 恢复默认后回到内置版.
+- [x] 内置文件缺失时投屏工具和设置页显示明确错误, 界面上没有安装 scrcpy 的提示.
+- [x] Rust 单元测试, 前端单元测试, 类型检查, clippy 和 `pnpm test:browser` 全部通过.
+- [x] `.trellis/spec/backend/mirror.md` 与实现一致.
+- [x] Windows 和 Linux 实机验证结果记录在任务中, 未验证的项目要明确标注.
 
 ## Out of Scope
 
